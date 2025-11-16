@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assignment 3: Expense Tracker (with Chart Visualization)</title>
+  <style>
+    body {
+  font-family: Arial;
+  background: #121212;
+  color: white;
+  padding: 20px;
+}
+
+form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+form input {
+  padding: 8px;
+  border-radius: 6px;
+  border: none;
+}
+
+button {
+  padding: 8px 14px;
+  background: crimson;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#list {
+  margin-top: 20px;
+}
+
+.item {
+  background: #222;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 6px;
+}
+
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <h1>Assignment 3: Expense Tracker (with Chart Visualization)</h1>
+
+  <form id="expenseForm">
+    <input type="text" id="title" placeholder="Expense title" required>
+    <input type="number" id="amount" placeholder="Amount" required>
+    <button>Add Expense</button>
+  </form>
+
+  <div id="list"></div>
+
+  <canvas id="chart"></canvas>
+
+  <script>
+    const form = document.getElementById("expenseForm");
+const list = document.getElementById("list");
+
+let expenses = [];
+let chart;
+
+function updateChart() {
+  const labels = expenses.map(e => e.title);
+  const amounts = expenses.map(e => e.amount);
+
+  if (chart) chart.destroy();
+
+  chart = new Chart(document.getElementById("chart"), {
+    type: "bar",
+    data: {
+      labels,
+      datasets: [{
+        label: "Expenses",
+        data: amounts,
+      }]
+    }
+  });
+}
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+
+  const title = document.getElementById("title").value.trim();
+  const amount = parseFloat(document.getElementById("amount").value);
+
+  if (!title || amount <= 0) {
+    alert("Invalid input");
+    return;
+  }
+
+  const newExpense = { title, amount };
+  expenses = [...expenses, newExpense];
+
+  renderList();
+  updateChart();
+
+  form.reset();
+});
+
+// Display list
+function renderList() {
+  list.innerHTML = "";
+  expenses.forEach(({ title, amount }) => {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerText = `${title}: ₹${amount}`;
+    list.appendChild(div);
+  });
+}
+
+  </script>
+</body>
+</html>
